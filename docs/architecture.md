@@ -491,10 +491,13 @@ Every claim in `claims` must be in the credential, with any value, and when
 `trustIssuers` is not empty the issuer must be one of them; a short Prism DID also
 matches its long form, and any other DID must match exactly. The holder's preview
 reads the trusted issuers from the field with the issuer paths (`$.vc.issuer`,
-`$.iss`, …), so a claim named `issuer` stays a claim. The request does not compare
-values: for JWT the filters have no "greater than", so the verifier reads the values
-from the proof. A claim's filter is `pattern: ".*"`, because the SDK check accepts a
-field only when its filter has a `pattern` or an `enum`.
+`$.iss`, …), so a claim named `issuer` stays a claim. A link made by an older
+version of the portal has another issuer pattern: the verifier still checks the
+proof with the request it stored, but the holder's preview of that link shows no
+trusted issuers. The request does not compare values: for JWT the filters have no
+"greater than", so the verifier reads the values from the proof. A claim's filter
+is `pattern: ".*"`, because the SDK check accepts a field only when its filter has
+a `pattern` or an `enum`.
 
 The request goes into a Present Proof `RequestPresentation` from the tenant host
 peer DID, and the SDK's `CreateOOBPresentationRequest` packs it into a relative

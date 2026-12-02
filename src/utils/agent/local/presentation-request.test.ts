@@ -116,6 +116,14 @@ describe('trustedIssuerPattern', () => {
     expect(pattern.test(LONG_DID)).toBe(true);
     expect(pattern.test(`${LONG_DID}:more`)).toBe(false);
   });
+
+  it('allows only base64url characters in the encoded state', () => {
+    const pattern = new RegExp(trustedIssuerPattern([SHORT_DID]));
+    expect(pattern.test(`${SHORT_DID}:AZaz09-_`)).toBe(true);
+    for (const other of ['+', '/', '=', '.', '#', ' ']) {
+      expect(pattern.test(`${SHORT_DID}:abc${other}def`)).toBe(false);
+    }
+  });
 });
 
 describe('readPresentationRequest', () => {
@@ -155,6 +163,17 @@ describe('readPresentationRequest', () => {
   it('keeps a claim named issuer when the request has no trusted issuers', () => {
     const request = buildPresentationRequest({ claims: ['issuer'], trustIssuers: [], domain: 'd' }, ids());
     expect(readPresentationRequest(request)).toEqual({ claims: ['issuer'], trustIssuers: [] });
+  });
+
+  it.each(['trusted-issuer', undefined])('finds the trusted issuers by the paths when the field name is %s', (name) => {
+    const request = buildPresentationRequest({ claims: ['name'], trustIssuers: [SHORT_DID], domain: 'd' }, ids());
+    const field: { name?: string } = request.presentation_definition.input_descriptors[0].constraints.fields[1];
+    if (name === undefined) {
+      delete field.name;
+    } else {
+      field.name = name;
+    }
+    expect(readPresentationRequest(request)).toEqual({ claims: ['name'], trustIssuers: [SHORT_DID] });
   });
 
   it('rejects a request without a presentation definition', () => {
